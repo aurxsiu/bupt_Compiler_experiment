@@ -111,9 +111,9 @@ const char *ERROR = "ERROR";
 /**
  * 第9个是注释判断
  */
-int last_status[] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-int status[] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-const int status_size = 9;
+int last_status[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+int status[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+const int status_size = 10;
 
 /* TODO: STRING似乎没有换行现象 */
 
@@ -546,6 +546,49 @@ int is_ERROR(char *str, int len)
     return 0;
 }
 
+int is_E3(char *str, int len)
+{
+    int status = 0;
+    for (size_t i = 0; i < len; i++)
+    {
+        /* code */
+        switch (status)
+        {
+        case 0:
+            /* code */
+            if (is_num(str[i]))
+            {
+                status = 1;
+            }
+            else
+            {
+                return -1;
+            }
+            break;
+        case 1:
+            if (is_num(str[i]))
+            {
+                break;
+            }
+            else
+            {
+                if (is_letter(str[i]))
+                {
+                    return 1;
+                }
+                else
+                {
+                    return -1;
+                }
+            }
+            break;
+        default:
+            break;
+        }
+    }
+    return 0;
+}
+
 int is_CHARCON(char *str, int len)
 {
     /**
@@ -820,6 +863,7 @@ int main(int argc, char *argv[])
             status[6] = is_NUMBER(cache, str_len);
             status[7] = is_ERROR(cache, str_len);
             status[8] = is_COMMENT(cache, str_len);
+            status[9] = is_E3(cache, str_len);
 
             if (status[7] == 1)
             {
@@ -958,6 +1002,7 @@ int main(int argc, char *argv[])
             }
             if (no_match == 1)
             {
+                // TODO: is_num_letter需要修改
                 if (is_num_letter(cache, str_len) == 1)
                 {
                     int is_num_letter_result = 1;
